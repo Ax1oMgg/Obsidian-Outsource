@@ -1,0 +1,77 @@
+configuration:
+  pageTitle: Obsidian-Outsource
+  locale: ru-RU
+  enableSPA: true
+  enablePopovers: false
+  analytics: null
+  ignorePatterns: []
+  drafts:
+    enabled: false
+  links:
+    markdownLinkResolution: shortest
+  contentIndex:
+    enableSiteMap: false
+    enableRSS: false
+  theme:
+    fontOrigin: local
+    cdnCaching: false
+    typography:
+      header: Georgia
+      body: sans-serif
+      code: monospace
+    colors:
+      lightMode:
+        light: "#f8f6ef"
+        lightgray: "#e2dfd2"
+        gray: "#646a60"
+        darkgray: "#374239"
+        dark: "#17281f"
+        secondary: "#275842"
+        tertiary: "#42684b"
+        highlight: "#dce7d9"
+        textHighlight: "#e9df9f"
+      darkMode:
+        light: "#19261f"
+        lightgray: "#394a42"
+        gray: "#a9b7ad"
+        darkgray: "#dae4dc"
+        dark: "#edf2ed"
+        secondary: "#9cd0aa"
+        tertiary: "#bfd1a8"
+        highlight: "#3c5345"
+        textHighlight: "#756743"
+layout:
+  byPageType:
+    canvas:
+      template: default
+    bases:
+      template: default
+
+plugins:
+  - source: "@quartz-community/github-flavored-markdown"
+    enabled: true
+    order: 20
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    enabled: true
+    order: 30
+  - source: "@quartz-community/canvas-page"
+    enabled: true
+  - source: "@quartz-community/bases-page"
+    enabled: true
+    order: 50
+  - source: "@quartz-community/content-page"
+    enabled: true
+  - source: "@quartz-community/tag-page"
+    enabled: true
+  - source: "@quartz-community/article-title"
+    enabled: true
+    layout: { position: beforeBody, priority: 10 }
+  - source: "@quartz-community/graph"
+    enabled: true
+    options:
+      localGraph: { showTags: false }
+      globalGraph: { showTags: false }
+    layout: { position: right, priority: 10 }
+  - source: "@quartz-community/backlinks"
+    enabled: true
+    layout: { position: right, priority: 30 }

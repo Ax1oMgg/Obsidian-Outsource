@@ -1,0 +1,200 @@
+:root { --vkr-reading: var(--vkr-serif); }
+:root[data-vkr-font="sans"] { --vkr-reading: var(--vkr-sans); }
+
+:root[data-vkr-theme]:where(:not([data-vkr-theme="t-pack"])) {
+  --vkr-panel: color-mix(in srgb, var(--vkr-paper), var(--vkr-forest) 25%);
+  --vkr-line: color-mix(in srgb, var(--vkr-paper), var(--vkr-ink) 22%);
+  --vkr-quiet: color-mix(in srgb, var(--vkr-ink) 78%, var(--vkr-paper));
+  --vkr-forest-text: var(--vkr-ink);
+  --vkr-forest-line: color-mix(in srgb, var(--vkr-forest), var(--vkr-ink) 27%);
+  --vkr-forest-muted: var(--vkr-quiet);
+  --vkr-forest-hover: var(--vkr-brand-soft);
+  --vkr-brand-hover: var(--vkr-ink);
+  --vkr-gold: var(--vkr-brand);
+  --vkr-amber: var(--vkr-brand-soft);
+  --vkr-amber-ink: var(--vkr-ink);
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="word"] {
+  --vkr-paper: #f1f3f7;
+  --vkr-sheet: #ffffff;
+  --vkr-panel: #e9edf4;
+  --vkr-forest: #183760;
+  --vkr-ink: #172744;
+  --vkr-brand: #21579a;
+  --vkr-brand-soft: #c7dcfa;
+  --vkr-forest-hover: #355e91;
+  --vkr-forest-text: #f4f8ff;
+  --vkr-gold: #b8d7ff;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="obsidian"] {
+  --vkr-paper: #202124;
+  --vkr-sheet: #2a2b30;
+  --vkr-forest: #18191c;
+  --vkr-ink: #eeedf3;
+  --vkr-brand: #c2aaf8;
+  --vkr-brand-soft: #453855;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="minimal"] {
+  --vkr-paper: #f4f4f4;
+  --vkr-sheet: #ffffff;
+  --vkr-forest: #eeeeee;
+  --vkr-ink: #232323;
+  --vkr-brand: #343434;
+  --vkr-brand-soft: #dedede;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="claude"] {
+  --vkr-paper: #191919;
+  --vkr-sheet: #303030;
+  --vkr-panel: #242424;
+  --vkr-forest: #1f1f1f;
+  --vkr-ink: #f3f0ec;
+  --vkr-brand: #e28e71;
+  --vkr-brand-soft: #404040;
+  --vkr-forest-hover: #3e3e3e;
+  --vkr-forest-text: #f3f0ec;
+  --vkr-gold: #d97757;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="google"] {
+  --vkr-paper: #ffffff;
+  --vkr-sheet: #ffffff;
+  --vkr-panel: #f1f4f9;
+  --vkr-forest: #edf2fa;
+  --vkr-ink: #202124;
+  --vkr-brand: #174ea6;
+  --vkr-brand-soft: #d3e3fd;
+  --vkr-forest-hover: #ccdcf4;
+  --vkr-forest-text: #1f2938;
+  --vkr-gold: #aecbfa;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="sepia"] {
+  --vkr-paper: #f3e8d4;
+  --vkr-sheet: #fff6e5;
+  --vkr-panel: #eae0cd;
+  --vkr-forest: #e3d3b8;
+  --vkr-ink: #35261b;
+  --vkr-brand: #714324;
+  --vkr-brand-soft: #e6cb9f;
+  --vkr-forest-hover: #ccb28e;
+  --vkr-forest-text: #38281a;
+  --vkr-gold: #a26a3f;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="graphite"] {
+  --vkr-paper: #25292f;
+  --vkr-sheet: #2d323b;
+  --vkr-forest: #1c2026;
+  --vkr-ink: #ecf0f6;
+  --vkr-brand: #a3c8f0;
+  --vkr-brand-soft: #39495b;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="sage"] {
+  --vkr-paper: #f1f3ec;
+  --vkr-sheet: #fcfdf9;
+  --vkr-panel: #e6ebe0;
+  --vkr-forest: #d9e1d1;
+  --vkr-ink: #263126;
+  --vkr-brand: #39563b;
+  --vkr-brand-soft: #cbdcc6;
+  --vkr-forest-hover: #bacbb2;
+  --vkr-forest-text: #263525;
+  --vkr-gold: #5a7557;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="plum"] {
+  --vkr-paper: #f4f0f5;
+  --vkr-sheet: #fffbff;
+  --vkr-panel: #ece4ef;
+  --vkr-forest: #39253e;
+  --vkr-ink: #312236;
+  --vkr-brand: #6c396e;
+  --vkr-brand-soft: #e6cdea;
+  --vkr-forest-hover: #604267;
+  --vkr-forest-text: #fff2ff;
+  --vkr-gold: #e4bce8;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="cobalt"] {
+  --vkr-paper: #162338;
+  --vkr-sheet: #20314c;
+  --vkr-forest: #111b2d;
+  --vkr-ink: #ecf3ff;
+  --vkr-brand: #a6ccff;
+  --vkr-brand-soft: #304b71;
+}
+
+:is(:root, .vkr-theme-swatch)[data-vkr-theme="amber"] {
+  --vkr-paper: #fbf3e3;
+  --vkr-sheet: #fffaf0;
+  --vkr-panel: #f4e7cc;
+  --vkr-forest: #412d1f;
+  --vkr-ink: #352417;
+  --vkr-brand: #794500;
+  --vkr-brand-soft: #f0d197;
+  --vkr-forest-hover: #6d4c26;
+  --vkr-forest-text: #fff4db;
+  --vkr-gold: #f0bf67;
+}
+
+:root:is([data-vkr-theme="obsidian"], [data-vkr-theme="claude"], [data-vkr-theme="graphite"], [data-vkr-theme="cobalt"]) {
+  color-scheme: dark;
+  --vkr-error: #ffaba3;
+}
+
+:root:is([data-vkr-theme="word"], [data-vkr-theme="claude"], [data-vkr-theme="google"], [data-vkr-theme="sepia"], [data-vkr-theme="sage"], [data-vkr-theme="plum"], [data-vkr-theme="amber"]) {
+  --vkr-forest-line: color-mix(in srgb, var(--vkr-forest), var(--vkr-forest-text) 30%);
+  --vkr-forest-muted: color-mix(in srgb, var(--vkr-forest-text) 86%, var(--vkr-forest));
+  --vkr-brand-hover: color-mix(in srgb, var(--vkr-brand), var(--vkr-ink) 35%);
+  --vkr-hover-outline: var(--vkr-brand);
+  --vkr-settings-fill: var(--vkr-panel);
+  --vkr-tree-active-icon: var(--vkr-forest-text);
+  --vkr-tree-active-hover: color-mix(in srgb, var(--vkr-forest-hover), var(--vkr-forest-text) 12%);
+  --vkr-outline-active-hover: color-mix(in srgb, var(--vkr-brand-soft), var(--vkr-brand) 12%);
+}
+
+:root:is([data-vkr-theme="word"], [data-vkr-theme="claude"], [data-vkr-theme="google"], [data-vkr-theme="sepia"], [data-vkr-theme="sage"], [data-vkr-theme="plum"], [data-vkr-theme="amber"])
+  :is(.vkr-explorer-sidebar, .vkr-mobile) {
+  --vkr-focus-color: var(--vkr-forest-text);
+  --vkr-mark-hover: color-mix(in srgb, var(--vkr-gold), var(--vkr-forest-text) 22%);
+}
+
+:root[data-vkr-theme="claude"] {
+  --vkr-serif: Georgia, "Literata Variable", serif;
+  --vkr-top-fill: var(--vkr-paper);
+  --vkr-overlay: #00000066;
+  --vkr-line: #3d3d3d;
+  --vkr-forest-line: #3a3a3a;
+  --vkr-hover-outline: #797673;
+  --vkr-settings-ink: var(--vkr-ink);
+  --vkr-brand-hover: #f3ad94;
+  --vkr-primary-fill: #3e3e3e;
+  --vkr-primary-hover: #565350;
+  --vkr-primary-ink: var(--vkr-ink);
+  --vkr-outline-active-hover: #505050;
+}
+
+:root[data-vkr-theme="claude"] .vkr-mobile .vkr-header-settings:hover {
+  background: var(--vkr-primary-hover);
+}
+
+:root[data-vkr-theme="google"] {
+  --vkr-sans: Arial, system-ui, sans-serif;
+}
+:root[data-vkr-theme="google"] :is(.vkr-top .vkr-button, .vkr-tree-row, .vkr-theme-option) {
+  border-radius: 999px;
+}
+
+.vkr-theme-swatch[data-vkr-theme="t-pack"] {
+  --vkr-forest: #192d25;
+  --vkr-sheet: #fffdf8;
+  --vkr-brand: #29604b;
+}
+.vkr-theme-swatch i:nth-child(1) { background: var(--vkr-forest); }
+.vkr-theme-swatch i:nth-child(2) { background: var(--vkr-sheet); }
+.vkr-theme-swatch i:nth-child(3) { background: var(--vkr-brand); }

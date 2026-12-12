@@ -1,0 +1,8 @@
+{
+  "id": "obsidian-outsource",
+  "name": "Obsidian-Outsource",
+  "version": "1.5.0",
+  "minAppVersion": "1.7.0",
+  "description": "Публикация папки Obsidian, рецензирование и управление доступом к закрытому сайту.",
+  "isDesktopOnly": true
+}

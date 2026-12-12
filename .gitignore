@@ -1,0 +1,9 @@
+node_modules/
+public/
+dist/
+.cloudflare/
+.wrangler/
+.quartz-cache/
+.dev.vars*
+.env*
+*.log

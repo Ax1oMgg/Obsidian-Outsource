@@ -1,0 +1,31 @@
+{
+  "name": "obsidian-outsource",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "publish:preview": "node scripts/sync.mjs publish",
+    "publish:apply": "node scripts/sync.mjs publish --apply",
+    "import:preview": "node scripts/sync.mjs import",
+    "import:apply": "node scripts/sync.mjs import --apply",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.1",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource-variable/literata": "5.3.1",
+    "@lezer/markdown": "1.8.3",
+    "vite": "8.4.2"
+  },
+  "dependencies": {
+    "diff": "9.0.0"
+  }
+}

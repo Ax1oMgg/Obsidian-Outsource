@@ -1,0 +1,10 @@
+{
+  "sourceFolder": ".",
+  "vaultFolder": "Проект",
+  "home": "Главная.md",
+  "folders": [],
+  "files": {
+    "Главная.md": "vault/Главная.md",
+    "Задачи.md": "vault/Задачи.md"
+  }
+}

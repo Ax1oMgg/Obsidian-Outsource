@@ -20,21 +20,32 @@ cf.cmd auth login
 | --- | --- |
 | portal.json → githubRepository | Владелец и имя вашего приватного репозитория, например example/notes-portal. Должно совпадать с origin. |
 | portal.json → workerName | Имя Worker в вашем аккаунте Cloudflare, например notes-portal. |
+| portal.json → cloudflareAccountId | Идентификатор аккаунта Cloudflare. Укажите его, если у вас несколько аккаунтов, чтобы локальные команды плагина и выпуск использовали нужный аккаунт. |
 | portal.json → siteUrl | HTTPS-адрес Worker без подпути, например https://notes-portal.example.workers.dev. Поддомен workers.dev задаётся в Cloudflare. |
 | publication.json → vaultFolder | Путь относительно корня хранилища, например Работа/Мой проект. |
 | publication.json → home | Путь к главной заметке относительно папки проекта, например Главная.md. |
 
-Поля files и folders и файл publication-state.json обновляются при публикации. Демо-заметки, которых нет в вашей папке, удалятся из снимка. Скрипт включает обычные вложенные файлы и пропускает имена, начинающиеся с точки. Сначала проверьте план и состав публикуемых материалов.
+Поля files и folders и файл publication-state.json обновляются при публикации. Демо-заметки, которых нет в вашей папке, удалятся из снимка. Скрипт включает обычные вложенные файлы и пропускает имена, начинающиеся с точки. Держите клон Git и папку проекта отдельно друг от друга. Все вошедшие читатели могут скачивать исходные файлы снимка, включая свойства Markdown и содержимое черновиков. Используйте папку, которую готовы показать читателям, и проверьте список файлов в плане перед записью.
 
 ~~~powershell
 $env:VKR_OBSIDIAN_DIR = ""  # Впишите абсолютный путь к папке проекта
 node scripts/sync.mjs publish
 node scripts/sync.mjs publish --apply
 npm.cmd test
+~~~
+
+Проверьте изменения и сохраните снимок в первом коммите своего проекта. Из корня приватного клона выполните:
+
+~~~powershell
+git add -- portal.json publication.json publication-state.json
+git add -f -- content/
+git diff --cached --stat
+git commit -m "Configure my portal"
+git push origin main
 npm.cmd run build
 ~~~
 
-Проверьте git status и сохраните изменения portal.json, publication.json, publication-state.json и content/ коммитом в своём приватном репозитории. Отправьте его в main. Общий заголовок сайта задаётся в quartz-site/quartz.config.yaml.
+Сборка после коммита сохраняет верный SHA для ссылок на исходники рецензий. Общий заголовок сайта задаётся в quartz-site/quartz.config.yaml.
 
 ## 3. Разверните сайт и настройте доступ
 
@@ -49,15 +60,16 @@ $portal = Get-Content -Raw portal.json | ConvertFrom-Json
 
 Первая команда запросит токен, сгенерирует пароли и развернёт текущую сборку public/. Вторая покажет сгенерированные логины и пароли локально. Проверьте, что главная и прямые ссылки требуют входа, а после входа открывается нужная заметка.
 
-Создайте Cloudflare API-токен с правом развёртывания Worker в своём аккаунте. Следующая команда запишет CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID и VKR_DEPLOY_ENABLED в GitHub и запустит workflow. Если ваш Cloudflare CLI видит больше одного аккаунта, задайте эти значения вручную в **Settings → Secrets and variables → Actions**. Для VKR_DEPLOY_ENABLED укажите 1.
+Создайте Cloudflare API-токен с правом развёртывания Worker в своём аккаунте. Команда setup-sessions сохраняет ключ на компьютере автора и добавляет секрет VKR_SESSIONS_ADMIN в GitHub Actions. Затем ConnectCi запишет настройки Cloudflare и запустит первый автоматический выпуск.
 
 ~~~powershell
-.\scripts\accounts.ps1 -Action ConnectCi
 .\scripts\manage-accounts.ps1 setup-sessions
-gh workflow run site.yml
+.\scripts\accounts.ps1 -Action ConnectCi
 ~~~
 
-setup-sessions сохраняет ключ на компьютере автора и добавляет секрет VKR_SESSIONS_ADMIN в GitHub Actions. Следующий выпуск передаёт ключ Worker. Проверьте задачи build и deploy во вкладке Actions. Автоматическое развёртывание включается для приватного репозитория и ветки main.
+Для ручной настройки оставьте шаг setup-sessions, пропустите ConnectCi и в **Settings → Secrets and variables → Actions** добавьте CLOUDFLARE_API_TOKEN в **Secrets**, а CLOUDFLARE_ACCOUNT_ID и VKR_DEPLOY_ENABLED в **Variables**. Для VKR_DEPLOY_ENABLED укажите 1. Запустите workflow командой gh workflow run site.yml --ref main.
+
+Выпуск передаёт ключ сессий Worker. Во вкладке Actions проверьте задачи build и deploy. Автоматическое развёртывание включается для приватного репозитория и ветки main.
 
 ## 4. Установите плагин
 

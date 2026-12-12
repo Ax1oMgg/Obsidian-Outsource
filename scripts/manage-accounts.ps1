@@ -111,11 +111,14 @@ function Confirm-Cloud($state) {
 function Set-WorkerSecret([string]$name, [string]$value) {
   $body = @{ secrets = @{ $name = @{ type = 'secret_text'; text = $value } } } | ConvertTo-Json -Compress -Depth 6
   $file = Join-Path $directory ('account-deploy-' + [guid]::NewGuid().ToString('N') + '.json')
+  $previousAccountId = $env:CLOUDFLARE_ACCOUNT_ID
   try {
     [IO.File]::WriteAllText($file, $body)
+    if ($configuredAccountId) { $env:CLOUDFLARE_ACCOUNT_ID = $configuredAccountId }
     & cf.cmd workers secrets bulk-edit --worker $settings.workerName --file $file *> $null
     if ($LASTEXITCODE) { throw 'Cloudflare не принял изменение. Проверьте вход в Cloudflare CLI и повторите операцию.' }
   } finally {
+    $env:CLOUDFLARE_ACCOUNT_ID = $previousAccountId
     [IO.File]::Delete($file)
   }
 }
@@ -185,8 +188,11 @@ function Invoke-SessionAdmin($request) {
 }
 
 try {
-  $payload = [Console]::In.ReadToEnd()
-  $request = if ($payload.Trim()) { Read-Json $payload } else { @{} }
+  $request = @{}
+  if ($action -in @("password", "save", "remove", "revoke-session", "login-link", "create-login-link", "revoke-login-link")) {
+    $payload = [Console]::In.ReadToEnd()
+    if ($payload.Trim()) { $request = Read-Json $payload }
+  }
   if ($action -in @('sessions', 'revoke-session', 'setup-sessions', 'login-link', 'create-login-link', 'revoke-login-link')) {
     Invoke-SessionAdmin $request | ConvertTo-Json -Compress -Depth 6
     exit

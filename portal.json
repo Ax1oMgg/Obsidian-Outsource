@@ -1,5 +1,6 @@
 {
   "githubRepository": "",
   "siteUrl": "",
+  "cloudflareAccountId": "",
   "workerName": "obsidian-outsource"
 }

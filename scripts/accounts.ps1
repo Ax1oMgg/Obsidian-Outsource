@@ -50,15 +50,19 @@ if ($Action -eq 'ConnectCi') {
   $repo = $settings.githubRepository
   $visibility = gh repo view $repo --json visibility --jq .visibility
   if ($LASTEXITCODE -or $visibility -ne "PRIVATE") { throw "Для автоматического развёртывания нужен приватный репозиторий." }
-  $account = (cf.cmd auth whoami | ConvertFrom-Json).accounts
-  if ($account.Count -ne 1) { throw 'Для этого скрипта требуется один активный аккаунт Cloudflare.' }
+  $accountId = if ($configuredAccountId) { $configuredAccountId } else { $env:CLOUDFLARE_ACCOUNT_ID }
+  if (!$accountId) {
+    $accounts = (cf.cmd auth whoami | ConvertFrom-Json).accounts
+    if ($LASTEXITCODE -or $accounts.Count -ne 1) { throw "Укажите cloudflareAccountId в portal.json или проверьте вход в Cloudflare CLI." }
+    $accountId = $accounts.id
+  }
   $token = Read-ServiceToken "API-токен Cloudflare для Worker $($settings.workerName)" -UseClipboard:$FromClipboard
   if ($token -cnotmatch '^[A-Za-z0-9_-]+$' -or $token.StartsWith('github_pat_')) {
     throw 'Нужно значение API-токена Cloudflare. Скопируйте его с экрана после Create token.'
   }
   $token | gh secret set CLOUDFLARE_API_TOKEN --repo $repo
   if ($LASTEXITCODE) { throw 'Не удалось сохранить секрет в GitHub Actions.' }
-  gh variable set CLOUDFLARE_ACCOUNT_ID --repo $repo --body $account.id
+  gh variable set CLOUDFLARE_ACCOUNT_ID --repo $repo --body $accountId
   if ($LASTEXITCODE) { throw 'Не удалось сохранить идентификатор аккаунта Cloudflare.' }
   gh variable set VKR_DEPLOY_ENABLED --repo $repo --body '1'
   if ($LASTEXITCODE) { throw 'Не удалось включить автоматическое развёртывание.' }
@@ -75,12 +79,12 @@ if ($Action -eq 'Verify') {
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $reply = Invoke-WebRequest -Uri "$origin/login" -Method Post -Headers @{ Origin = $origin } -Body @{
       name = $name; password = (Read-Password ($saved.$name)); next = '/'
-    } -WebSession $session
+    } -WebSession $session -UseBasicParsing
     if ($reply.StatusCode -ne 200 -or $reply.Content -notmatch '<main' -or $session.Cookies.Count -eq 0) {
       throw "Не удалось подтвердить вход под логином $name."
     }
     foreach ($path in @('/_review/tree.json', '/static/contentIndex.json')) {
-      $asset = Invoke-WebRequest -Uri "$origin$path" -WebSession $session
+      $asset = Invoke-WebRequest -Uri "$origin$path" -WebSession $session -UseBasicParsing
       if ($asset.StatusCode -ne 200 -or $asset.Content -match 'Вход на сайт проекта') { throw "Не открылся маршрут $path." }
     }
     Write-Output "Проверен вход $name, главная страница и индексы."
@@ -136,12 +140,15 @@ try {
   if ($token) { $workerSecrets.GITHUB_PROJECT_TOKEN = $token }
   [IO.File]::WriteAllText($temp, ($workerSecrets | ConvertTo-Json -Compress))
   $previous = $env:VKR_ENABLE_WORKERS_DEV
+  $previousAccountId = $env:CLOUDFLARE_ACCOUNT_ID
   try {
     $env:VKR_ENABLE_WORKERS_DEV = '1'
+    if ($configuredAccountId) { $env:CLOUDFLARE_ACCOUNT_ID = $configuredAccountId }
     & cf.cmd deploy --secrets-file $temp
     if ($LASTEXITCODE) { throw "Cloudflare CLI завершился с кодом $LASTEXITCODE." }
   } finally {
     $env:VKR_ENABLE_WORKERS_DEV = $previous
+    $env:CLOUDFLARE_ACCOUNT_ID = $previousAccountId
   }
 } finally {
   if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp }

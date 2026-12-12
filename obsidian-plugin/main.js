@@ -499,11 +499,16 @@ class OwnerView extends ItemView {
     const statusCard = host.createEl("section", { cls: "vkr-owner-card vkr-owner-section" });
     statusCard.createEl("h3", { text: "Развёртывание" });
     if (deployment) {
-      const status = deployment.status !== "completed" ? "Сайт обновляется" : deployment.conclusion === "success"
-        ? "Сайт обновлён" : "Сборка завершилась с ошибкой";
+      let status = "Выпуск завершился с ошибкой";
+      if (deployment.status !== "completed") status = "Выпуск выполняется";
+      else if (deployment.deploy === "success") status = "Сайт обновлён";
+      else if (deployment.conclusion === "cancelled") status = "Выпуск отменён";
+      else if (deployment.conclusion === "success" && (!deployment.deploy || deployment.deploy === "skipped")) {
+        status = "Сборка готова. Развёртывание пропущено.";
+      }
       statusCard.createEl("p", { text: status });
       this.link(statusCard, "Журнал сборки ↗", deployment.url);
-    } else statusCard.createEl("p", { text: "Сборок пока нет." });
+    } else statusCard.createEl("p", { text: "Для текущей версии сборка пока не найдена." });
     const files = Object.keys(data.publication.files);
     const tree = statusCard.createEl("details", { cls: "vkr-owner-details" });
     tree.createEl("summary", { text: "Опубликованные файлы (" + files.length + ")" });
@@ -517,7 +522,7 @@ class OwnerView extends ItemView {
       new ActionModal(this.app, "Предпросмотр публикации", (body, close) => {
         if (plan.pending) body.createEl("p", { text: "Локальный коммит готов. Можно повторить его отправку." });
         else {
-          body.createEl("p", { text: "Сайт получит изменения из корневой папки проекта." });
+          body.createEl("p", { text: "Читатели с доступом к порталу смогут скачать опубликованные исходники. Проверьте список файлов." });
           const files = body.createEl("ul");
           const changes = plan.changes ?? plan.files.map((path) => ({ path, removed: false }));
           changes.forEach(({ path, removed }) => files.createEl("li", { text: removed ? "Удаление — " + path : path }));

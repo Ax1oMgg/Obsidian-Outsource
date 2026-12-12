@@ -1,6 +1,6 @@
 import { lstat, mkdir, readFile, realpath, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { contentRoot, hash, inside, manifest, maxAssetBytes, readInside, root, scanProject } from "./content.mjs";
+import { contentRoot, hash, inside, isInside, manifest, maxAssetBytes, readInside, root, scanProject } from "./content.mjs";
 
 const [, , direction, ...flags] = process.argv;
 const apply = flags.includes("--apply");
@@ -19,6 +19,10 @@ const obsidian = await realpath(projectPath);
 const expectedSource = manifest.sourceFolder === "." ? obsidian : inside(obsidian, manifest.sourceFolder);
 const source = await realpath(expectedSource);
 if (source !== expectedSource) throw new Error("Папка проекта является ссылкой");
+const checkout = await realpath(root);
+if (path.relative(checkout, source) === "" || isInside(checkout, source) || isInside(source, checkout)) {
+  throw new Error("Выберите папку проекта и клон Git, которые находятся отдельно друг от друга.");
+}
 let checkedContent;
 try {
   checkedContent = await realpath(contentRoot);

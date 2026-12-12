@@ -30,8 +30,20 @@ jobs:
           name: quartz-site
           path: public
           retention-days: 2
+      - name: Check release eligibility
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.private && vars.VKR_DEPLOY_ENABLED == '1'
+        id: release_check
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+          if [ "$GITHUB_SHA" = "$current_sha" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+    outputs:
+      release_current: ${{ steps.release_check.outputs.current }}
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.private && vars.VKR_DEPLOY_ENABLED == '1'
+    if: needs.build.outputs.release_current == 'true'
     needs: build
     runs-on: ubuntu-latest
     concurrency:
@@ -50,6 +62,11 @@ jobs:
       - run: node -e 'if (require("./portal.json").githubRepository.toLowerCase() !== process.env.GITHUB_REPOSITORY.toLowerCase()) process.exit(1)'
       - run: npm install --global cf@1.0.0 --no-audit --no-fund
       - run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+          if [ "$GITHUB_SHA" != "$current_sha" ]; then
+            echo "Release superseded by a newer commit on main." >&2
+            exit 1
+          fi
           if [ -z "$VKR_SESSIONS_ADMIN" ]; then
             cf deploy
           else
@@ -59,6 +76,7 @@ jobs:
             cf deploy --secrets-file "$secret_file"
           fi
         env:
+          GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           VKR_ENABLE_WORKERS_DEV: "1"

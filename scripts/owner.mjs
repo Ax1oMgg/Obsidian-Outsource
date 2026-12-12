@@ -176,11 +176,17 @@ async function getInbox() {
 }
 
 async function getPublication() {
-  const [publication, runs] = await Promise.all([
+  const [publication, headSha] = await Promise.all([
     readFile(path.join(root, "publication.json"), "utf8").then(JSON.parse),
-    gh("run", "list", "--branch", branch, "--workflow", "site.yml", "--limit", "1", "--json", "headSha,status,conclusion,url"),
+    command("gh", ["api", "--method", "GET", "repos/" + repository + "/branches/" + branch, "--jq", ".commit.sha"]).then((value) => value.trim()),
   ]);
-  return { publication, deployment: JSON.parse(runs)[0] };
+  const runs = JSON.parse(await gh("run", "list", "--branch", branch, "--commit", headSha, "--workflow", "site.yml",
+    "--limit", "20", "--json", "databaseId,event,headSha,status,conclusion,url"));
+  const run = runs.find((item) => item.headSha === headSha && ["push", "workflow_dispatch"].includes(item.event));
+  if (!run) return { publication };
+  const { jobs } = JSON.parse(await gh("run", "view", String(run.databaseId), "--json", "jobs"));
+  const deploy = jobs.find((job) => job.name === "deploy");
+  return { publication, deployment: { ...run, deploy: deploy?.conclusion } };
 }
 
 async function withLock(work) {
